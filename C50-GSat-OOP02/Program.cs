@@ -211,3 +211,58 @@ public class ExpressShipment : Shipment
     }
 }
 #endregion
+
+#region 7
+// InternationalShipment
+// ---------------------------------------------------------
+public class InternationalShipment : Shipment
+{
+    private string _destinationCountry = "Unknown";
+    private decimal _customsFee;
+
+    public string DestinationCountry
+    {
+        get { return _destinationCountry; }
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                _destinationCountry = value;
+        }
+    }
+
+    public decimal CustomsFee
+    {
+        get { return _customsFee; }
+        set
+        {
+            if (value >= 0)
+                _customsFee = value;
+        }
+    }
+
+    public override decimal EstimatedCost
+    {
+        get { return base.EstimatedCost + CustomsFee; }
+    }
+
+    protected override string ShipmentType
+    {
+        get { return "International Shipment"; }
+    }
+
+    public InternationalShipment(string trackingCode, string description, decimal weight,
+                                 decimal deliveryFee, DeliveryAddress destination,
+                                 string destinationCountry, decimal customsFee)
+        : base(trackingCode, description, weight, deliveryFee, destination)
+    {
+        DestinationCountry = destinationCountry;
+        CustomsFee = customsFee;
+    }
+
+    protected override void PrintExtraDetails()
+    {
+        Console.WriteLine($"Destination Country : {DestinationCountry}");
+        Console.WriteLine($"Customs Fee         : {CustomsFee} EGP");
+    }
+}
+#endregion
