@@ -266,3 +266,91 @@ public class InternationalShipment : Shipment
     }
 }
 #endregion
+#region 8
+// DeliveryCenter (class)
+// ---------------------------------------------------------
+public class DeliveryCenter
+{
+    private const int Capacity = 20;
+    private readonly Shipment?[] _shipments = new Shipment?[Capacity];
+
+    public string CenterName { get; set; }
+
+    public DeliveryCenter(string centerName)
+    {
+        CenterName = string.IsNullOrWhiteSpace(centerName) ? "Unnamed Center" : centerName;
+    }
+
+    // Integer indexer
+    public Shipment? this[int index]
+    {
+        get
+        {
+            if (index < 0 || index >= _shipments.Length)
+                return null;
+            return _shipments[index];
+        }
+        set
+        {
+            if (index < 0 || index >= _shipments.Length)
+                return;
+            _shipments[index] = value;
+        }
+    }
+
+    // String indexer (tracking code)
+    public Shipment? this[string trackingCode]
+    {
+        get
+        {
+            foreach (Shipment? s in _shipments)
+            {
+                if (s != null && s.TrackingCode == trackingCode)
+                    return s;
+            }
+            return null;
+        }
+    }
+
+    public bool AddShipment(Shipment shipment)
+    {
+        for (int i = 0; i < _shipments.Length; i++)
+        {
+            if (_shipments[i] == null)
+            {
+                _shipments[i] = shipment;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public bool RemoveShipment(string trackingCode)
+    {
+        for (int i = 0; i < _shipments.Length; i++)
+        {
+            Shipment? s = _shipments[i];
+            if (s != null && s.TrackingCode == trackingCode)
+            {
+                _shipments[i] = null;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void PrintAllShipments()
+    {
+        foreach (Shipment? s in _shipments)
+        {
+            if (s == null)
+                continue;
+
+            s.PrintShipment();
+            Console.WriteLine();
+            Console.WriteLine("-------");
+            Console.WriteLine();
+        }
+    }
+}
+#endregion
