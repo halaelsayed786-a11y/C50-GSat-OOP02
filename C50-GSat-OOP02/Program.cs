@@ -3,7 +3,7 @@
 //b) Why are classes more suitable than structs for large applications? 
 //beacuse they support inheritance and copying refrence is cheaper than copying large struct
 
-public class Shipment
+/*public class Shipment
 {
 
     public string TrackingCode { get; set; }
@@ -11,7 +11,7 @@ public class Shipment
     public class ExpressShipment : Shipment
 {
 public decimal ExtraFee { get; set; }
-}
+}*/
 
 //a) Which class is the parent class? Shipment
 //b) Which class is the child class?ExpressShipment
@@ -44,8 +44,9 @@ public struct DeliveryAddress
 
 #region 4
 
-// 2. Shipment struct
-public class StandardShipment
+// Shipment (base class)
+// ---------------------------------------------------------
+public class Shipment
 {
     private string _trackingCode = "UNKNOWN";
     private string _description = "Unknown";
@@ -108,14 +109,14 @@ public class StandardShipment
     }
 
     // Constructor 1: default values
-    public StandardShipment(string trackingCode)
+    public Shipment(string trackingCode)
         : this(trackingCode, "Unknown", 1, 50,
                new DeliveryAddress("Unknown", "Unknown", 0))
     {
     }
 
     // Constructor 2: all values
-    public StandardShipment(string trackingCode, string description, decimal weight,
+    public Shipment(string trackingCode, string description, decimal weight,
                     decimal deliveryFee, DeliveryAddress destination)
     {
         TrackingCode = trackingCode;
@@ -149,5 +150,4 @@ public class StandardShipment
     {
     }
 }
-
 #endregion
