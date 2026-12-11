@@ -45,22 +45,24 @@ public struct DeliveryAddress
 #region 4
 
 // 2. Shipment struct
-// ---------------------------------------------------------
-public struct StandardShipment
+public class StandardShipment
 {
-    // Private fields
-    private string _trackingCode;
-    private string _description;
-    private double _weight;
-    private decimal _deliveryFee;
+    private string _trackingCode = "UNKNOWN";
+    private string _description = "Unknown";
+    private decimal _weight = 1;
+    private decimal _deliveryFee = 50;
 
-    // Public property
     public DeliveryAddress Destination { get; set; }
 
     // Read-only from outside
     public string TrackingCode
     {
         get { return _trackingCode; }
+        private set
+        {
+            if (!string.IsNullOrWhiteSpace(value))
+                _trackingCode = value;
+        }
     }
 
     public string Description
@@ -73,7 +75,7 @@ public struct StandardShipment
         }
     }
 
-    public double Weight
+    public decimal Weight
     {
         get { return _weight; }
         set
@@ -83,7 +85,6 @@ public struct StandardShipment
         }
     }
 
-    // Public getter, private setter
     public decimal DeliveryFee
     {
         get { return _deliveryFee; }
@@ -94,10 +95,16 @@ public struct StandardShipment
         }
     }
 
-    // Calculated property (not stored)
-    public decimal EstimatedCost
+    // Calculated, virtual so child classes can override it
+    public virtual decimal EstimatedCost
     {
-        get { return DeliveryFee + ((decimal)Weight * 5); }
+        get { return DeliveryFee + (Weight * 5); }
+    }
+
+    // Title printed at the top of PrintShipment
+    protected virtual string ShipmentType
+    {
+        get { return "Shipment"; }
     }
 
     // Constructor 1: default values
@@ -108,20 +115,14 @@ public struct StandardShipment
     }
 
     // Constructor 2: all values
-    public StandardShipment(string trackingCode, string description, double weight,
+    public StandardShipment(string trackingCode, string description, decimal weight,
                     decimal deliveryFee, DeliveryAddress destination)
     {
-        // Safe valid defaults first (all fields assigned before property use)
-        _trackingCode = string.IsNullOrWhiteSpace(trackingCode) ? "UNKNOWN" : trackingCode;
-        _description = "Unknown";
-        _weight = 1;
-        _deliveryFee = 50;
-        Destination = destination;
-
-        // Apply validation through properties (invalid -> keeps default)
+        TrackingCode = trackingCode;
         Description = description;
         Weight = weight;
         DeliveryFee = deliveryFee;
+        Destination = destination;
     }
 
     public void UpdateDeliveryFee(decimal newFee)
@@ -132,15 +133,21 @@ public struct StandardShipment
 
     public void PrintShipment()
     {
-        Console.WriteLine($"Tracking Code: {TrackingCode}");
-        Console.WriteLine($"Description: {Description}");
-        Console.WriteLine($"Weight: {Weight} KG");
-        Console.WriteLine($"Delivery Fee: {DeliveryFee} EGP");
-        Console.WriteLine($"Destination: {Destination.GetFullAddress()}");
+        Console.WriteLine(ShipmentType);
+        Console.WriteLine();
+        Console.WriteLine($"Tracking Code : {TrackingCode}");
+        Console.WriteLine($"Description   : {Description}");
+        Console.WriteLine($"Weight        : {Weight} KG");
+        Console.WriteLine($"Delivery Fee  : {DeliveryFee} EGP");
+        Console.WriteLine($"Destination   : {Destination.GetFullAddress()}");
+        PrintExtraDetails();
         Console.WriteLine($"Estimated Cost: {EstimatedCost} EGP");
     }
+
+    // Child classes print their extra properties here
+    protected virtual void PrintExtraDetails()
+    {
+    }
 }
+
 #endregion
-
-
-
