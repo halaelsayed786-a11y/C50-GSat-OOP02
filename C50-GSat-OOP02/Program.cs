@@ -19,5 +19,28 @@ public decimal ExtraFee { get; set; }
 //d) Why is inheritance better than duplicating the same code in multiple classes? duplicate code is not correct as if we have bud we need to fix in many places  and it will make the code long and difficult to understand
 
 
+#region 3
+
+// DeliveryAddress stays a struct (value object)
+public struct DeliveryAddress
+{
+    public string City;
+    public string Street;
+    public int BuildingNumber;
+
+    public DeliveryAddress(string city, string street, int buildingNumber)
+    {
+        City = city;
+        Street = street;
+        BuildingNumber = buildingNumber;
+    }
+
+    public string GetFullAddress()
+    {
+        return $"{BuildingNumber} {Street}, {City}";
+    }
+}
+#endregion
+
 
 
