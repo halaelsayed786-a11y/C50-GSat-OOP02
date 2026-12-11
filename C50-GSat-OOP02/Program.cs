@@ -354,3 +354,134 @@ public class DeliveryCenter
     }
 }
 #endregion
+#region 9
+// Main
+// ---------------------------------------------------------
+internal class Program
+{
+    static string ReadText(string label)
+    {
+        Console.Write(label);
+        return Console.ReadLine() ?? string.Empty;
+    }
+
+    static decimal ReadDecimal(string label)
+    {
+        decimal value;
+        Console.Write(label);
+        while (!decimal.TryParse(Console.ReadLine(), out value))
+            Console.Write("Invalid number, try again: ");
+        return value;
+    }
+
+    static int ReadInt(string label)
+    {
+        int value;
+        Console.Write(label);
+        while (!int.TryParse(Console.ReadLine(), out value))
+            Console.Write("Invalid number, try again: ");
+        return value;
+    }
+
+    static DeliveryAddress ReadAddress()
+    {
+        string city = ReadText("City: ");
+        string street = ReadText("Street: ");
+        int building = ReadInt("Building Number: ");
+        return new DeliveryAddress(city, street, building);
+    }
+
+    static void PrintHeader(string title)
+    {
+        Console.WriteLine("========================================");
+        Console.WriteLine(title);
+        Console.WriteLine("========================================");
+        Console.WriteLine();
+    }
+
+    static void Main(string[] args)
+    {
+        // 1, 2. Create the delivery center and read its name
+        Console.WriteLine("Enter Delivery Center Name:");
+        DeliveryCenter center = new DeliveryCenter(Console.ReadLine() ?? "");
+
+        // 3, 6. Standard shipment
+        Console.WriteLine("\n--- Standard Shipment Data ---");
+        string code1 = ReadText("Tracking Code: ");
+        string desc1 = ReadText("Description: ");
+        decimal weight1 = ReadDecimal("Weight: ");
+        decimal fee1 = ReadDecimal("Delivery Fee: ");
+        DeliveryAddress address1 = ReadAddress();
+        StandardShipment standard = new StandardShipment(code1, desc1, weight1, fee1, address1);
+
+        // 4, 6. Express shipment
+        Console.WriteLine("\n--- Express Shipment Data ---");
+        string code2 = ReadText("Tracking Code: ");
+        string desc2 = ReadText("Description: ");
+        decimal weight2 = ReadDecimal("Weight: ");
+        decimal fee2 = ReadDecimal("Delivery Fee: ");
+        DeliveryAddress address2 = ReadAddress();
+        decimal extraFee = ReadDecimal("Extra Fee: ");
+        ExpressShipment express = new ExpressShipment(code2, desc2, weight2, fee2, address2, extraFee);
+
+        // 5, 6. International shipment
+        Console.WriteLine("\n--- International Shipment Data ---");
+        string code3 = ReadText("Tracking Code: ");
+        string desc3 = ReadText("Description: ");
+        decimal weight3 = ReadDecimal("Weight: ");
+        decimal fee3 = ReadDecimal("Delivery Fee: ");
+        DeliveryAddress address3 = ReadAddress();
+        string country = ReadText("Destination Country: ");
+        decimal customsFee = ReadDecimal("Customs Fee: ");
+        InternationalShipment international = new InternationalShipment(
+            code3, desc3, weight3, fee3, address3, country, customsFee);
+
+        // 7. Add shipments to the center (polymorphism: all are Shipment)
+        Console.WriteLine();
+        Shipment[] all = { standard, express, international };
+        foreach (Shipment s in all)
+        {
+            if (center.AddShipment(s))
+                Console.WriteLine("Shipment Added Successfully.");
+            else
+                Console.WriteLine("Delivery Center is full.");
+        }
+
+        // 8. Print all shipments
+        Console.WriteLine();
+        PrintHeader($"Delivery Center : {center.CenterName}");
+        center.PrintAllShipments();
+
+        // 9. Search using the tracking code indexer
+        string searchCode = ReadText("Enter Tracking Code to Search: ");
+        Shipment? found = center[searchCode];
+        if (found != null)
+        {
+            Console.WriteLine();
+            Console.WriteLine("Shipment found:");
+            found.PrintShipment();
+        }
+        else
+        {
+            Console.WriteLine("Shipment not found.");
+        }
+
+        // 10. Remove a shipment
+        Console.WriteLine();
+        string removeCode = ReadText("Enter Tracking Code to Remove: ");
+        Console.WriteLine();
+        if (center.RemoveShipment(removeCode))
+            Console.WriteLine("Shipment Removed Successfully.");
+        else
+            Console.WriteLine("Shipment not found.");
+
+        // 11. Print remaining shipments
+        Console.WriteLine();
+        PrintHeader("Remaining Shipments");
+        center.PrintAllShipments();
+
+        Console.ReadKey();
+    }
+}
+
+#endregion
